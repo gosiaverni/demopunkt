@@ -643,58 +643,47 @@ document.addEventListener("DOMContentLoaded", () => {
   // POKAŻ NAJBLIŻSZE WYDARZENIE
   // =========================
 
-  if (nearestShowButton) {
+  
+if (nearestShowButton) {
 
-    nearestShowButton.addEventListener("click", () => {
+  nearestShowButton.addEventListener("click", () => {
 
-      if (!nearestEvent) return;
+    if (!nearestEvent) return;
 
-      const destination = L.latLng(
-        Number(nearestEvent.lat),
-        Number(nearestEvent.lon)
-      );
+    const destination = [
+      Number(nearestEvent.lat),
+      Number(nearestEvent.lon)
+    ];
 
-      const center = map.getCenter();
+    // Umieszczamy wydarzenie na środku mapy
+    map.setView(destination, 15, {
+      animate: true,
+      duration: 0.8
+    });
 
-      const bounds = L.latLngBounds(
-        center,
-        destination
-      );
+    // Po zakończeniu animacji otwieramy popup
+    map.once("moveend", () => {
 
-      // Przybliżamy mapę do wydarzenia
+      const targetMarker = markers.find(marker => {
 
-      map.once("moveend", () => {
+        const position = marker.getLatLng();
 
-        const targetMarker = markers.find(marker => {
-
-          const position = marker.getLatLng();
-
-          return (
-            Math.abs(position.lat - destination.lat) < 0.000001 &&
-            Math.abs(position.lng - destination.lng) < 0.000001
-          );
-
-        });
-
-        if (targetMarker) {
-          targetMarker.openPopup();
-        }
+        return (
+          Math.abs(position.lat - destination[0]) < 0.000001 &&
+          Math.abs(position.lng - destination[1]) < 0.000001
+        );
 
       });
 
-      map.fitBounds(bounds, {
-
-        padding: [60, 60],
-
-        maxZoom: 13,
-
-        animate: true
-
-      });
+      if (targetMarker) {
+        targetMarker.openPopup();
+      }
 
     });
 
-  }
+  });
+
+}
 
 
 
