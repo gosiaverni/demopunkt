@@ -484,39 +484,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  // Kierunek geograficzny
 
-  function calculateDirection(lat1, lon1, lat2, lon2) {
-
-    const rad = value => value * Math.PI / 180;
-
-    const deg = value => value * 180 / Math.PI;
-
-    const dLon = rad(lon2 - lon1);
-
-    const y =
-      Math.sin(dLon) * Math.cos(rad(lat2));
-
-    const x =
-      Math.cos(rad(lat1)) * Math.sin(rad(lat2)) -
-      Math.sin(rad(lat1)) *
-      Math.cos(rad(lat2)) *
-      Math.cos(dLon);
-
-    const bearing = (
-      deg(Math.atan2(y, x)) + 360
-    ) % 360;
-
-    const directions = [
-      "N", "NE", "E", "SE",
-      "S", "SW", "W", "NW"
-    ];
-
-    return directions[
-      Math.round(bearing / 45) % 8
-    ];
-
-  }
 
 
 
@@ -637,14 +605,7 @@ document.addEventListener("DOMContentLoaded", () => {
     nearestEvent = sortedEvents[0];
 
 
-    // Obliczamy kierunek
-
-    const direction = calculateDirection(
-      center.lat,
-      center.lng,
-      Number(nearestEvent.lat),
-      Number(nearestEvent.lon)
-    );
+   
 
 
     // Formatujemy odległość
@@ -668,8 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (nearestDistance) {
 
       nearestDistance.textContent =
-        `${distanceText} od środka mapy · ${direction}`;
-
+  `${distanceText} od Ciebie`;
     }
 
 
