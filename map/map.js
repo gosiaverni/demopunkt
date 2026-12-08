@@ -1,10 +1,8 @@
+
 document.addEventListener("DOMContentLoaded", () => {
 
-  const loader =
-    document.getElementById("map-loader");
-
-  const mapEl =
-    document.getElementById("map");
+  const loader = document.getElementById("map-loader");
+  const mapEl = document.getElementById("map");
 
   const categoryDropdown =
     document.getElementById("category-dropdown");
@@ -17,24 +15,27 @@ document.addEventListener("DOMContentLoaded", () => {
       "#category-dropdown-menu input[type='checkbox']"
     );
 
-
   if (!mapEl) return;
 
 
   // =========================
   // MAPA
   // =========================
-const map = L.map(mapEl).setView(
-  [52.2297, 21.0122],
-  6
-);
 
+  const map = L.map(mapEl).setView(
+    [52.2297, 21.0122],
+    6
+  );
 
-
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=cb1_2he2_1_440a470de85a141af459d7b1', {
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  subdomains: 'abcd', maxZoom: 20
-}).addTo(map);
+  L.tileLayer(
+    "https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=cb1_2he2_1_440a470de85a141af459d7b1",
+    {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: "abcd",
+      maxZoom: 20
+    }
+  ).addTo(map);
 
 
   // =========================
@@ -53,13 +54,21 @@ const map = L.map(mapEl).setView(
   const mapAutocompleteList =
     document.getElementById("map-autocomplete-list");
 
-  if (mapSearchInput && mapAutocompleteList && mapSearchButton) {
+
+  if (
+    mapSearchInput &&
+    mapAutocompleteList &&
+    mapSearchButton
+  ) {
 
     let autocompleteTimeout;
     let searchRequestId = 0;
 
-    // Wyszukiwanie adresu i przybliżenie mapy
+
+    // Wyszukiwanie adresu
+
     async function searchMapAddress(address) {
+
       address = address.trim();
 
       if (address.length < 3) return;
@@ -70,6 +79,7 @@ const map = L.map(mapEl).setView(
       mapAutocompleteList.classList.remove("active");
 
       try {
+
         const response = await fetch(
           `${window.GEOCODE_URL}?q=${encodeURIComponent(address)}`
         );
@@ -80,7 +90,6 @@ const map = L.map(mapEl).setView(
 
         const data = await response.json();
 
-        // Ignorujemy starsze wyniki wyszukiwania
         if (requestId !== searchRequestId) return;
 
         if (!Array.isArray(data) || data.length === 0) {
@@ -89,63 +98,95 @@ const map = L.map(mapEl).setView(
         }
 
         const place = data[0];
+
         const lat = Number(place.lat);
         const lon = Number(place.lon);
 
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+        if (
+          !Number.isFinite(lat) ||
+          !Number.isFinite(lon)
+        ) {
           throw new Error("Nieprawidłowe współrzędne adresu");
         }
 
-        mapSearchInput.value = place.display_name || address;
+        mapSearchInput.value =
+          place.display_name || address;
 
         mapAutocompleteList.innerHTML = "";
         mapAutocompleteList.classList.remove("active");
 
-        // Przybliżamy mapę bez przeładowania strony
         map.setView([lat, lon], 15, {
           animate: true
         });
 
       } catch (error) {
+
         if (requestId !== searchRequestId) return;
 
         console.error("Map search error:", error);
+
         alert("Nie udało się wyszukać miejsca. Spróbuj ponownie.");
+
       }
+
     }
 
-    // Enter lub przycisk lupy
+
+    // Enter i Escape
+
     mapSearchInput.addEventListener("keydown", event => {
+
       if (event.key === "Enter") {
+
         event.preventDefault();
+
         searchMapAddress(mapSearchInput.value);
+
       }
 
       if (event.key === "Escape") {
+
         mapAutocompleteList.innerHTML = "";
         mapAutocompleteList.classList.remove("active");
+
       }
+
     });
+
+
+    // Przycisk wyszukiwania
 
     mapSearchButton.addEventListener("click", () => {
+
       searchMapAddress(mapSearchInput.value);
+
     });
 
-    // Podpowiedzi adresów
+
+    // Autouzupełnianie adresów
+
     mapSearchInput.addEventListener("input", () => {
+
       const query = mapSearchInput.value.trim();
 
       clearTimeout(autocompleteTimeout);
+
       ++searchRequestId;
 
       if (query.length < 3) {
+
         mapAutocompleteList.innerHTML = "";
         mapAutocompleteList.classList.remove("active");
+
         return;
+
       }
 
+
       autocompleteTimeout = setTimeout(async () => {
+
         try {
+
           const response = await fetch(
             `${window.GEOCODE_URL}?q=${encodeURIComponent(query)}`
           );
@@ -156,111 +197,145 @@ const map = L.map(mapEl).setView(
 
           const data = await response.json();
 
-          // Nie wyświetlamy wyników dla poprzedniego zapytania
           if (mapSearchInput.value.trim() !== query) return;
 
           mapAutocompleteList.innerHTML = "";
 
           if (!Array.isArray(data) || data.length === 0) {
+
             mapAutocompleteList.classList.remove("active");
+
             return;
+
           }
 
+
           data.slice(0, 5).forEach(place => {
+
             const item = document.createElement("div");
 
             item.className = "autocomplete-item";
+
             item.textContent = place.display_name;
 
             item.addEventListener("click", () => {
+
               mapSearchInput.value = place.display_name;
 
               searchMapAddress(place.display_name);
+
             });
 
             mapAutocompleteList.appendChild(item);
+
           });
 
           mapAutocompleteList.classList.add("active");
 
         } catch (error) {
+
           console.error("Map autocomplete error:", error);
+
           mapAutocompleteList.innerHTML = "";
+
           mapAutocompleteList.classList.remove("active");
+
         }
+
       }, 350);
+
     });
 
-    // Zamknięcie podpowiedzi po kliknięciu poza wyszukiwarką
+
+    // Zamknięcie podpowiedzi
+
     document.addEventListener("click", event => {
+
       if (!event.target.closest("#map-search")) {
+
         mapAutocompleteList.classList.remove("active");
+
       }
+
     });
+
   }
 
+
+
   // =========================
-  // WYSZUKIWANIE ADRESU
+  // WYSZUKIWANIE ADRESU Z URL
   // =========================
 
-const params =
-  new URLSearchParams(window.location.search);
+  const params =
+    new URLSearchParams(window.location.search);
 
-const address =
-  params.get("address");
+  const address = params.get("address");
 
-if (address) {
 
-  loader.style.display = "flex";
-  mapEl.classList.remove("visible");
+  if (address) {
 
-  fetch(
-    `${window.GEOCODE_URL}?q=${encodeURIComponent(address)}`
-  )
-    .then(res => {
-      if (!res.ok) {
-        throw new Error(`Geocode HTTP ${res.status}`);
-      }
+    if (loader) loader.style.display = "flex";
 
-      return res.json();
-    })
-    .then(data => {
+    mapEl.classList.remove("visible");
 
-      if (
-        !Array.isArray(data) ||
-        !data.length
-      ) {
-        throw new Error("Nie znaleziono adresu");
-      }
+    fetch(
+      `${window.GEOCODE_URL}?q=${encodeURIComponent(address)}`
+    )
 
-      const place = data[0];
+      .then(res => {
 
-      map.setView(
-        [
-          Number(place.lat),
-          Number(place.lon)
-        ],
-        13
-      );
+        if (!res.ok) {
+          throw new Error(`Geocode HTTP ${res.status}`);
+        }
 
-      // Dopiero teraz pokazujemy mapę
-      mapEl.classList.add("visible");
-      loader.style.display = "none";
+        return res.json();
 
-      // Leaflet poprawnie przelicza rozmiar po pokazaniu
-      setTimeout(() => {
-        map.invalidateSize();
-      }, 50);
+      })
 
-    })
-    .catch(err => {
-      console.error("Geocoding error:", err);
+      .then(data => {
 
-      mapEl.classList.add("visible");
-      loader.style.display = "none";
-    });
+        if (!Array.isArray(data) || !data.length) {
+          throw new Error("Nie znaleziono adresu");
+        }
 
-}
+        const place = data[0];
+
+        const lat = Number(place.lat);
+        const lon = Number(place.lon);
+
+        if (
+          !Number.isFinite(lat) ||
+          !Number.isFinite(lon)
+        ) {
+          throw new Error("Nieprawidłowe współrzędne");
+        }
+
+        map.setView([lat, lon], 13);
+
+        mapEl.classList.add("visible");
+
+        if (loader) loader.style.display = "none";
+
+        setTimeout(() => {
+          map.invalidateSize();
+        }, 50);
+
+      })
+
+      .catch(err => {
+
+        console.error("Geocoding error:", err);
+
+        mapEl.classList.add("visible");
+
+        if (loader) loader.style.display = "none";
+
+      });
+
+  }
+
+
 
   // =========================
   // LOADER
@@ -268,17 +343,22 @@ if (address) {
 
   function hideLoader() {
 
-    if (!loader) return;
-
-    loader.style.display = "none";
+    if (loader) {
+      loader.style.display = "none";
+    }
 
     mapEl.classList.add("visible");
+
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 50);
 
   }
 
 
+
   // =========================
-  // IKONA NORMALNEJ PINEZKI
+  // IKONA PINEZKI
   // =========================
 
   const customIcon = L.icon({
@@ -292,6 +372,7 @@ if (address) {
   });
 
 
+
   // =========================
   // FORMAT DATY
   // =========================
@@ -300,12 +381,62 @@ if (address) {
 
     if (!dateString) return "";
 
-    const [y, m, d] =
-      dateString.split("-");
+    const [y, m, d] = dateString.split("-");
 
     return `${d}.${m}.${y}`;
 
   }
+
+
+
+  // =========================
+  // BEZPIECZNE WYŚWIETLANIE TEKSTU
+  // =========================
+
+  function escapeHTML(value) {
+
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]
+    );
+
+  }
+
+
+  function safeURL(value) {
+
+    if (!value) return "";
+
+    try {
+
+      const url = new URL(
+        value,
+        window.location.origin
+      );
+
+      if (
+        url.protocol !== "http:" &&
+        url.protocol !== "https:"
+      ) {
+        return "";
+      }
+
+      return url.href;
+
+    } catch {
+
+      return "";
+
+    }
+
+  }
+
 
 
   // =========================
@@ -314,11 +445,297 @@ if (address) {
 
   window.openEvent = function (eventLink) {
 
-    if (!eventLink) return;
+    const safeLink = safeURL(eventLink);
 
-    window.location.href = eventLink;
+    if (!safeLink) return;
+
+    window.location.href = safeLink;
 
   };
+
+
+
+  // =========================
+  // ODLEGŁOŚĆ I KIERUNEK
+  // =========================
+
+  function calculateDistance(lat1, lon1, lat2, lon2) {
+
+    const R = 6371;
+
+    const rad = value => value * Math.PI / 180;
+
+    const dLat = rad(lat2 - lat1);
+    const dLon = rad(lon2 - lon1);
+
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(rad(lat1)) *
+      Math.cos(rad(lat2)) *
+      Math.sin(dLon / 2) ** 2;
+
+    const c = 2 * Math.atan2(
+      Math.sqrt(a),
+      Math.sqrt(1 - a)
+    );
+
+    return R * c;
+
+  }
+
+
+  // Kierunek geograficzny
+
+  function calculateDirection(lat1, lon1, lat2, lon2) {
+
+    const rad = value => value * Math.PI / 180;
+
+    const deg = value => value * 180 / Math.PI;
+
+    const dLon = rad(lon2 - lon1);
+
+    const y =
+      Math.sin(dLon) * Math.cos(rad(lat2));
+
+    const x =
+      Math.cos(rad(lat1)) * Math.sin(rad(lat2)) -
+      Math.sin(rad(lat1)) *
+      Math.cos(rad(lat2)) *
+      Math.cos(dLon);
+
+    const bearing = (
+      deg(Math.atan2(y, x)) + 360
+    ) % 360;
+
+    const directions = [
+      "N", "NE", "E", "SE",
+      "S", "SW", "W", "NW"
+    ];
+
+    return directions[
+      Math.round(bearing / 45) % 8
+    ];
+
+  }
+
+
+
+  // =========================
+  // NAJBLIŻSZE WYDARZENIE
+  // =========================
+
+  const nearestNotice =
+    document.getElementById("nearest-event-notice");
+
+  const nearestTitle =
+    document.getElementById("nearest-event-title");
+
+  const nearestDistance =
+    document.getElementById("nearest-event-distance");
+
+  const nearestShowButton =
+    document.getElementById("nearest-event-show");
+
+
+  let nearestEvent = null;
+
+
+  function renderNearestEvent(events) {
+
+    if (!nearestNotice) return;
+
+    const bounds = map.getBounds();
+
+    const center = map.getCenter();
+
+
+    // Sprawdzamy wydarzenia w widocznym obszarze
+
+    const visibleEvents = events.filter(event => {
+
+      const lat = Number(event.lat);
+      const lon = Number(event.lon);
+
+      if (
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lon)
+      ) {
+        return false;
+      }
+
+      return bounds.contains([lat, lon]);
+
+    });
+
+
+    // Jeśli istnieją wydarzenia w obszarze,
+    // ukrywamy komunikat
+
+    if (visibleEvents.length > 0) {
+
+      nearestNotice.hidden = true;
+
+      nearestEvent = null;
+
+      return;
+
+    }
+
+
+    // Wydarzenia z prawidłowymi współrzędnymi
+
+    const availableEvents = events.filter(event => {
+
+      return (
+        event.lat != null &&
+        event.lon != null &&
+        Number.isFinite(Number(event.lat)) &&
+        Number.isFinite(Number(event.lon))
+      );
+
+    });
+
+
+    // Brak wydarzeń w bazie lub filtrze
+
+    if (availableEvents.length === 0) {
+
+      nearestNotice.hidden = true;
+
+      nearestEvent = null;
+
+      return;
+
+    }
+
+
+    // Obliczamy odległość od środka mapy
+
+    const sortedEvents = availableEvents
+
+      .map(event => {
+
+        const distance = calculateDistance(
+          center.lat,
+          center.lng,
+          Number(event.lat),
+          Number(event.lon)
+        );
+
+        return {
+          ...event,
+          distance
+        };
+
+      })
+
+      .sort((a, b) => a.distance - b.distance);
+
+
+    // Najbliższe wydarzenie
+
+    nearestEvent = sortedEvents[0];
+
+
+    // Obliczamy kierunek
+
+    const direction = calculateDirection(
+      center.lat,
+      center.lng,
+      Number(nearestEvent.lat),
+      Number(nearestEvent.lon)
+    );
+
+
+    // Formatujemy odległość
+
+    const distanceText = nearestEvent.distance < 1
+
+      ? `${Math.round(nearestEvent.distance * 1000)} m`
+
+      : `${nearestEvent.distance.toFixed(1).replace(".", ",")} km`;
+
+
+    // Wyświetlamy dane
+
+    if (nearestTitle) {
+
+      nearestTitle.textContent =
+        nearestEvent.title || "Najbliższe wydarzenie";
+
+    }
+
+    if (nearestDistance) {
+
+      nearestDistance.textContent =
+        `${distanceText} od środka mapy · ${direction}`;
+
+    }
+
+
+    nearestNotice.hidden = false;
+
+  }
+
+
+
+  // =========================
+  // POKAŻ NAJBLIŻSZE WYDARZENIE
+  // =========================
+
+  if (nearestShowButton) {
+
+    nearestShowButton.addEventListener("click", () => {
+
+      if (!nearestEvent) return;
+
+      const destination = L.latLng(
+        Number(nearestEvent.lat),
+        Number(nearestEvent.lon)
+      );
+
+      const center = map.getCenter();
+
+      const bounds = L.latLngBounds(
+        center,
+        destination
+      );
+
+      // Przybliżamy mapę do wydarzenia
+
+      map.once("moveend", () => {
+
+        const targetMarker = markers.find(marker => {
+
+          const position = marker.getLatLng();
+
+          return (
+            Math.abs(position.lat - destination.lat) < 0.000001 &&
+            Math.abs(position.lng - destination.lng) < 0.000001
+          );
+
+        });
+
+        if (targetMarker) {
+          targetMarker.openPopup();
+        }
+
+      });
+
+      map.fitBounds(bounds, {
+
+        padding: [60, 60],
+
+        maxZoom: 13,
+
+        animate: true
+
+      });
+
+    });
+
+  }
+
 
 
   // =========================
@@ -328,6 +745,9 @@ if (address) {
   let allEvents = [];
 
   let markers = [];
+
+  let currentlyFilteredEvents = [];
+
 
 
   // =========================
@@ -351,9 +771,7 @@ if (address) {
 
         .gte(
           "end_date",
-          new Date()
-            .toISOString()
-            .split("T")[0]
+          new Date().toISOString().split("T")[0]
         )
 
         .order(
@@ -366,10 +784,7 @@ if (address) {
 
       if (error) {
 
-        console.error(
-          "Events error:",
-          error
-        );
+        console.error("Events error:", error);
 
         hideLoader();
 
@@ -385,10 +800,7 @@ if (address) {
 
     } catch (error) {
 
-      console.error(
-        "Load events error:",
-        error
-      );
+      console.error("Load events error:", error);
 
       hideLoader();
 
@@ -397,11 +809,13 @@ if (address) {
   }
 
 
+
   // =========================
   // RENDEROWANIE PINEZEK
   // =========================
 
   function renderMarkers() {
+
 
     // Usuwamy poprzednie markery
 
@@ -419,41 +833,49 @@ if (address) {
     // =========================
 
     const selectedCategories =
+
       Array.from(categoryCheckboxes)
-        .filter(
-          checkbox => checkbox.checked
-        )
-        .map(
-          checkbox =>
-            checkbox.value.toLowerCase()
-        );
+
+        .filter(checkbox => checkbox.checked)
+
+        .map(checkbox => checkbox.value.toLowerCase());
+
 
 
     // =========================
     // FILTROWANIE WYDARZEŃ
     // =========================
 
-    const filteredEvents =
-      allEvents.filter(event => {
-
-        // Nic nie zaznaczone
-        // → pokazujemy wszystko
-
-        if (
-          selectedCategories.length === 0
-        ) {
-          return true;
-        }
+    const filteredEvents = allEvents.filter(event => {
 
 
-        return (
-          event.category &&
-          selectedCategories.includes(
-            event.category.toLowerCase()
-          )
-        );
+      // Nic nie zaznaczone
+      // Pokazujemy wszystkie wydarzenia
 
-      });
+      if (selectedCategories.length === 0) {
+
+        return true;
+
+      }
+
+
+      return (
+
+        event.category &&
+
+        selectedCategories.includes(
+          event.category.toLowerCase()
+        )
+
+      );
+
+    });
+
+
+    // Zapamiętujemy wydarzenia po filtrach
+
+    currentlyFilteredEvents = filteredEvents;
+
 
 
     // =========================
@@ -479,15 +901,14 @@ if (address) {
 
 
       if (
-        isNaN(lat) ||
-        isNaN(lon)
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lon)
       ) {
         return;
       }
 
 
-      const key =
-        `${lat},${lon}`;
+      const key = `${lat},${lon}`;
 
 
       if (!groupedEvents[key]) {
@@ -510,127 +931,187 @@ if (address) {
     });
 
 
+
     // =========================
     // TWORZENIE PINEZEK
     // =========================
 
-    Object.values(groupedEvents)
-      .forEach(group => {
+    Object.values(groupedEvents).forEach(group => {
 
 
-        // =========================
-        // IKONA
-        // =========================
+      // IKONA
 
-        const icon =
-          group.events.length > 1
+      const icon =
 
-            ? L.divIcon({
+        group.events.length > 1
 
-                className:
-                  "event-group-marker",
+          ? L.divIcon({
 
-                html: `
-                  <img
-                    src="/assets/pin.png"
-                  >
+              className: "event-group-marker",
 
-                  <span>
-                    +${group.events.length - 1}
-                  </span>
-                `,
+              html: `
+                <img src="/assets/pin.png">
 
-                iconSize: [60, 40],
+                <span>
+                  +${group.events.length - 1}
+                </span>
+              `,
 
-                iconAnchor: [20, 40]
+              iconSize: [60, 40],
 
-              })
+              iconAnchor: [20, 40]
 
-            : customIcon;
+            })
+
+          : customIcon;
 
 
-        // =========================
-        // MARKER
-        // =========================
 
-        const marker =
-          L.marker(
-            [
-              group.lat,
-              group.lon
-            ],
-            {
-              icon
-            }
-          ).addTo(map);
+      // MARKER
+
+      const marker = L.marker(
+
+        [
+          group.lat,
+          group.lon
+        ],
+
+        {
+          icon
+        }
+
+      ).addTo(map);
 
 
-        // =========================
-        // POPUP
-        // =========================
 
-        const popupContent =
-          group.events
-            .map(event => {
+      // POPUP
 
-              return `
+      const popupContent = group.events
 
-                <div
-                  class="popup-card"
-                  onclick="window.openEvent('${event.link}')"
-                >
+        .map(event => {
 
-                  <div class="popup-title">
-                    ${event.title}
+          const safeTitle = escapeHTML(event.title);
+
+          const safeInstitution = escapeHTML(
+            event.institution || ""
+          );
+
+          const safeDate = escapeHTML(
+            formatDate(event.end_date)
+          );
+
+          const safeLink = escapeHTML(
+            safeURL(event.link)
+          );
+
+          const imageURL = safeURL(event.cover_image);
+
+          return `
+
+            <div
+              class="popup-card"
+              role="link"
+              tabindex="0"
+              data-event-link="${safeLink}"
+            >
+
+              <div class="popup-title">
+                ${safeTitle}
+              </div>
+
+              <div class="popup-content">
+
+                <div class="popup-text">
+
+                  <div class="popup-place">
+                    ${safeInstitution}
                   </div>
 
-
-                  <div class="popup-content">
-
-                    <div class="popup-text">
-
-                      <div class="popup-place">
-                        ${event.institution || ""}
-                      </div>
-
-
-                      <div class="popup-date">
-                        do ${formatDate(event.end_date)}
-                      </div>
-
-                    </div>
-
-
-                    ${
-                      event.cover_image
-                        ? `
-                          <img
-                            class="popup-img"
-                            loading="lazy"
-                            src="${event.cover_image}"
-                          >
-                        `
-                        : ""
-                    }
-
+                  <div class="popup-date">
+                    do ${safeDate}
                   </div>
 
                 </div>
 
-              `;
+                ${
+                  imageURL
+                    ? `
+                      <img
+                        class="popup-img"
+                        loading="lazy"
+                        src="${escapeHTML(imageURL)}"
+                      >
+                    `
+                    : ""
+                }
 
-            })
-            .join("");
+              </div>
+
+            </div>
+
+          `;
+
+        })
+
+        .join("");
 
 
-        marker.bindPopup(
-          popupContent
-        );
+      marker.bindPopup(popupContent);
 
 
-        markers.push(marker);
+      // Obsługa kliknięcia w wydarzenie
+
+      marker.on("popupopen", event => {
+
+        const popupElement = event.popup.getElement();
+
+        if (!popupElement) return;
+
+        popupElement
+          .querySelectorAll(".popup-card")
+          .forEach(card => {
+
+            const openCard = () => {
+
+              window.openEvent(
+                card.dataset.eventLink
+              );
+
+            };
+
+            card.addEventListener("click", openCard);
+
+            card.addEventListener("keydown", keyEvent => {
+
+              if (
+                keyEvent.key === "Enter" ||
+                keyEvent.key === " "
+              ) {
+
+                keyEvent.preventDefault();
+
+                openCard();
+
+              }
+
+            });
+
+          });
 
       });
+
+
+      markers.push(marker);
+
+    });
+
+
+
+    // =========================
+    // SPRAWDZANIE NAJBLIŻSZEGO WYDARZENIA
+    // =========================
+
+    renderNearestEvent(currentlyFilteredEvents);
 
 
     hideLoader();
@@ -638,107 +1119,106 @@ if (address) {
   }
 
 
+
+  // =========================
+  // AKTUALIZACJA PO PRZESUNIĘCIU MAPY
+  // =========================
+
+  map.on("moveend", () => {
+
+    renderNearestEvent(currentlyFilteredEvents);
+
+  });
+
+
+
   // =========================
   // DROPDOWN KATEGORII
   // =========================
 
-  if (categoryButton) {
+  if (categoryButton && categoryDropdown) {
 
-    categoryButton.addEventListener(
-      "click",
-      () => {
+    categoryButton.addEventListener("click", () => {
 
-        categoryDropdown
-          .classList
-          .toggle("open");
+      categoryDropdown.classList.toggle("open");
 
-      }
-    );
+    });
 
   }
+
 
 
   // =========================
   // CHECKBOXY
   // =========================
 
-  categoryCheckboxes.forEach(
-    checkbox => {
+  categoryCheckboxes.forEach(checkbox => {
 
-      checkbox.addEventListener(
-        "change",
-        () => {
+    checkbox.addEventListener("change", () => {
 
-          const selected =
-            Array.from(
-              categoryCheckboxes
-            )
-              .filter(
-                checkbox =>
-                  checkbox.checked
-              );
+      const selected = Array.from(categoryCheckboxes)
+
+        .filter(checkbox => checkbox.checked);
 
 
-          if (
-            selected.length === 0
-          ) {
+      if (selected.length === 0) {
 
-            categoryButton.textContent =
-              "wszystkie kategorie";
+        if (categoryButton) {
+          categoryButton.textContent = "wszystkie kategorie";
+        }
 
-          }
+      }
 
-          else if (
-            selected.length === 1
-          ) {
+      else if (selected.length === 1) {
 
-            categoryButton.textContent =
-              selected[0]
-                .nextElementSibling
-                .textContent;
+        if (categoryButton) {
 
-          }
-
-          else {
-
-            categoryButton.textContent =
-              `${selected.length} kategorii`;
-
-          }
-
-
-          renderMarkers();
+          categoryButton.textContent =
+            selected[0].nextElementSibling.textContent;
 
         }
-      );
 
-    }
-  );
+      }
+
+      else {
+
+        if (categoryButton) {
+
+          categoryButton.textContent =
+            `${selected.length} kategorii`;
+
+        }
+
+      }
+
+
+      // Ponowne renderowanie wydarzeń i komunikatu
+
+      renderMarkers();
+
+    });
+
+  });
+
 
 
   // =========================
   // ZAMYKANIE DROPDOWNU
   // =========================
 
-  document.addEventListener(
-    "click",
-    event => {
+  document.addEventListener("click", event => {
 
-      if (
-        categoryDropdown &&
-        !categoryDropdown.contains(
-          event.target
-        )
-      ) {
+    if (
+      categoryDropdown &&
+      !categoryDropdown.contains(event.target)
+    ) {
 
-        categoryDropdown
-          .classList
-          .remove("open");
-
-      }
+      categoryDropdown.classList.remove("open");
 
     }
-  );
+
+  });
+
 
 
   // =========================
