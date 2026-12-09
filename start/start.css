@@ -2236,41 +2236,76 @@ filter: brightness(0.85); /* delikatnie przygasza */
 
 
 
+
 /* =========================================
-   MAPA – POPRAWIONA WERSJA MOBILNA
+   POPRAWKI MAPY – IPHONE I TELEFONY
 ========================================= */
 
 @media screen and (max-width: 600px) {
 
-  html,
-  body.map-screen {
+  html {
     width: 100%;
     height: 100%;
-    min-height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    background: #ffffff;
+    background: #2b2b2b !important;
   }
 
-  /* NAGŁÓWEK – POZOSTAJE BEZ ZMIAN */
+  body.map-screen {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    background: #2b2b2b !important;
+  }
+
+  /* GÓRNY OBSZAR IPHONE'A */
+
+  body.map-screen::before {
+    content: "";
+    position: fixed;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: env(safe-area-inset-top);
+
+    background: #2b2b2b;
+
+    z-index: 5000;
+    pointer-events: none;
+  }
+
+  /* NAGŁÓWEK */
 
   .map-screen .navbar {
     position: relative;
     z-index: 3000;
 
+    flex: 0 0 calc(72px + env(safe-area-inset-top));
+
     width: 100%;
     height: calc(72px + env(safe-area-inset-top));
     min-height: calc(72px + env(safe-area-inset-top));
 
+    margin: 0;
     padding: env(safe-area-inset-top) 15px 0;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    background: #2b2b2b;
     box-sizing: border-box;
+
+    background: #2b2b2b !important;
   }
 
   .map-screen .logo {
@@ -2279,24 +2314,28 @@ filter: brightness(0.85); /* delikatnie przygasza */
     text-align: center;
   }
 
-  /* OBSZAR MAPY */
+  /* MAPA – CAŁA POZOSTAŁA PRZESTRZEŃ */
 
   .map-screen .map-page {
     position: relative;
 
+    flex: 1 1 0;
+
     width: 100%;
-    height: calc(100dvh - 72px - env(safe-area-inset-top));
+    height: auto;
     min-height: 0;
 
     margin: 0;
     padding: 0;
 
     overflow: hidden;
+
     background: #ffffff;
   }
 
   .map-screen .map-container {
     position: absolute;
+
     inset: 0;
 
     width: 100%;
@@ -2313,6 +2352,7 @@ filter: brightness(0.85); /* delikatnie przygasza */
 
   .map-screen #map {
     position: absolute;
+
     inset: 0;
 
     width: 100%;
@@ -2321,7 +2361,7 @@ filter: brightness(0.85); /* delikatnie przygasza */
     z-index: 1;
   }
 
-  /* KONTROLKI NAD MAPĄ */
+  /* WYSZUKIWARKA I KATEGORIE */
 
   .map-screen .map-filter {
     position: absolute !important;
@@ -2336,6 +2376,7 @@ filter: brightness(0.85); /* delikatnie przygasza */
     z-index: 2000 !important;
 
     display: block;
+
     pointer-events: none;
   }
 
@@ -2372,9 +2413,9 @@ filter: brightness(0.85); /* delikatnie przygasza */
     background: #f6f2ed;
 
     border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
-
     overflow: hidden;
+
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
   }
 
   .map-screen #map-address-input {
@@ -2388,30 +2429,18 @@ filter: brightness(0.85); /* delikatnie przygasza */
 
     font-size: 14px;
     color: #2b2b2b;
-
-    border: none;
-  }
-
-  .map-screen #map-address-input::placeholder {
-    font-size: 13px;
-    color: #777;
   }
 
   .map-screen #map-search-button {
     width: 48px;
     min-width: 48px;
     height: 54px;
-
-    border-radius: 0;
-
-    font-size: 22px;
   }
 
   /* KATEGORIE */
 
   .map-screen .category-dropdown {
     position: relative;
-
     width: 100%;
     min-width: 0;
   }
@@ -2450,23 +2479,9 @@ filter: brightness(0.85); /* delikatnie przygasza */
     border-radius: 12px;
 
     z-index: 3001;
-
-    box-shadow: 0 5px 18px rgba(0,0,0,0.2);
   }
 
-  .map-screen .category-dropdown-menu label {
-    min-height: 44px;
-    padding: 10px 12px;
-
-    font-size: 14px;
-  }
-
-  .map-screen .category-dropdown-menu input {
-    width: 19px;
-    height: 19px;
-  }
-
-  /* PODPOWIEDZI ADRESÓW */
+  /* PODPOWIEDZI */
 
   .map-screen #map-autocomplete-list {
     position: absolute;
@@ -2483,29 +2498,35 @@ filter: brightness(0.85); /* delikatnie przygasza */
     border-radius: 12px;
 
     z-index: 3002;
-
-    box-shadow: 0 5px 18px rgba(0,0,0,0.2);
   }
 
-  .map-screen #map-autocomplete-list .autocomplete-item {
-    padding: 13px;
-    font-size: 14px;
+  /* PRZYCISKI ZOOM – PRZENIESIENIE NA DÓŁ */
+
+  .map-screen #map .leaflet-top.leaflet-left {
+    top: auto !important;
+    bottom: calc(22px + env(safe-area-inset-bottom)) !important;
+
+    left: 12px !important;
+
+    z-index: 1000 !important;
   }
 
-  /* PRZYCISKI ZOOM */
+  .map-screen .leaflet-control-zoom {
+    margin: 0 !important;
+  }
 
   .map-screen .leaflet-control-zoom a {
-    width: 38px !important;
-    height: 38px !important;
+    width: 42px !important;
+    height: 42px !important;
 
-    line-height: 38px !important;
-    font-size: 23px !important;
+    line-height: 42px !important;
+    font-size: 25px !important;
   }
 
-  /* LEPSZA CZYTELNOŚĆ MAPY */
+  /* CZYTELNOŚĆ MAPY */
 
   .map-screen #map .leaflet-tile-pane {
-    filter: saturate(1.2) contrast(1.08) brightness(1.02);
+    filter: saturate(1.15) contrast(1.06);
   }
 
 }
@@ -2514,6 +2535,10 @@ filter: brightness(0.85); /* delikatnie przygasza */
 /* MNIEJSZE TELEFONY */
 
 @media screen and (max-width: 380px) {
+
+  .map-screen .logo {
+    font-size: 29px;
+  }
 
   .map-screen #map-top-controls {
     grid-template-columns: minmax(0, 1fr) minmax(120px, 0.9fr);
