@@ -2037,6 +2037,11 @@ filter: brightness(0.85); /* delikatnie przygasza */
    Desktop pozostaje bez zmian
 ===================================== */
 
+
+/* =====================================
+   WERSJA MOBILNA – PUNKT SZTUKI
+===================================== */
+
 @media screen and (max-width: 600px) {
 
   html,
@@ -2045,17 +2050,33 @@ filter: brightness(0.85); /* delikatnie przygasza */
     min-height: 100%;
     margin: 0;
     overflow-x: hidden;
+    background: #9d1629;
   }
 
-html,
-body {
-  background: #9d1629;
-  min-height: 100%;
-}
+  body {
+    min-height: 100svh;
+  }
+
+  /* GÓRNY OBSZAR IPHONE'A */
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top);
+    background: #2b2b2b;
+    z-index: 9999;
+    pointer-events: none;
+  }
 
   /* NAGŁÓWEK */
 
   .navbar {
+    position: relative;
+    z-index: 2;
+
     width: 100%;
     height: 80px;
     min-height: 80px;
@@ -2067,6 +2088,7 @@ body {
     justify-content: center;
 
     background: #2b2b2b;
+    box-sizing: border-box;
   }
 
   .logo {
@@ -2084,6 +2106,8 @@ body {
     width: 100%;
     min-height: calc(100svh - 80px);
     height: auto;
+
+    background: #9d1629;
   }
 
   /* UKRYWAMY MAPĘ */
@@ -2092,7 +2116,7 @@ body {
     display: none;
   }
 
-  /* BORDOWE TŁO */
+  /* BORDOWY PANEL */
 
   .right-panel {
     flex: 1;
@@ -2121,15 +2145,15 @@ body {
   /* HASŁO */
 
   .right-panel h1 {
-  width: 100%;
-  max-width: 700px;
+    width: 100%;
+    max-width: 700px;
 
-  font-size: clamp(40px, 9vw, 62px);
-  line-height: 1.35;
+    font-size: clamp(40px, 9vw, 62px);
+    line-height: 1.35;
 
-  font-weight: 700;
-  text-align: center;
-}
+    font-weight: 700;
+    text-align: center;
+  }
 
   /* WYSZUKIWARKA */
 
@@ -2142,27 +2166,27 @@ body {
   }
 
   .search-input {
-  width: 100%;
-  height: 72px;
+    width: 100%;
+    height: 72px;
 
-  padding: 0 30px;
-  box-sizing: border-box;
+    padding: 0 30px;
+    box-sizing: border-box;
 
-  border: none;
-  outline: none;
-  border-radius: 999px;
+    border: none;
+    outline: none;
+    border-radius: 999px;
 
-  background: #f6f2ed;
-  color: #2b2b2b;
+    background: #f6f2ed;
+    color: #2b2b2b;
 
-  font-family: 'Open Sauce', sans-serif;
-  font-size: 22px;
-  font-weight: 400;
+    font-family: 'Open Sauce', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
 
-  text-align: center;
+    text-align: center;
 
-  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-}
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
 
   .search-input::placeholder {
     color: #2b2b2b;
@@ -2183,29 +2207,10 @@ body {
 
 }
 
-@media screen and (max-width: 600px) {
 
-  html {
-    background: #9d1629;
-  }
-
-  body {
-    background: #9d1629;
-    min-height: 100svh;
-  }
-
-  .container {
-    min-height: calc(100svh - 80px);
-    background: #9d1629;
-  }
-
-  .right-panel {
-    background: #9d1629;
-  }
-
-}
-
-/* MNIEJSZE TELEFONY */
+/* =====================================
+   MNIEJSZE TELEFONY
+===================================== */
 
 @media screen and (max-width: 380px) {
 
