@@ -2235,9 +2235,10 @@ filter: brightness(0.85); /* delikatnie przygasza */
 }
 
 
+
 /* =========================================
-   MAPA – WERSJA MOBILNA
-   ========================================= */
+   MAPA – POPRAWIONA WERSJA MOBILNA
+========================================= */
 
 @media screen and (max-width: 600px) {
 
@@ -2247,11 +2248,12 @@ filter: brightness(0.85); /* delikatnie przygasza */
     height: 100%;
     min-height: 100%;
     margin: 0;
+    padding: 0;
     overflow: hidden;
-    background: #2b2b2b;
+    background: #ffffff;
   }
 
-  /* NAGŁÓWEK */
+  /* NAGŁÓWEK – POZOSTAJE BEZ ZMIAN */
 
   .map-screen .navbar {
     position: relative;
@@ -2283,7 +2285,23 @@ filter: brightness(0.85); /* delikatnie przygasza */
     position: relative;
 
     width: 100%;
-    height: calc(100svh - 72px - env(safe-area-inset-top));
+    height: calc(100dvh - 72px - env(safe-area-inset-top));
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .map-screen .map-container {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
 
     margin: 0;
     padding: 0;
@@ -2291,85 +2309,87 @@ filter: brightness(0.85); /* delikatnie przygasza */
     overflow: hidden;
   }
 
-  .map-screen .map-container {
-    position: relative;
-
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-
-    overflow: hidden;
-  }
-
-  /* SAMA MAPA */
+  /* MAPA LEAFLET */
 
   .map-screen #map {
     position: absolute;
-
-    top: 0;
-    left: 0;
+    inset: 0;
 
     width: 100%;
     height: 100%;
 
-    visibility: visible;
+    z-index: 1;
   }
 
-  /* CZYTELNOŚĆ MAPY */
+  /* KONTROLKI NAD MAPĄ */
 
-  .map-screen #map .leaflet-tile-pane {
-    filter: saturate(1.2) contrast(1.1) brightness(1.02);
-  }
+  .map-screen .map-filter {
+    position: absolute !important;
 
-  /* KONTROLKI WYSZUKIWANIA */
-
-  .map-screen #map-top-controls {
-    position: absolute;
-
-    top: 14px;
+    top: 12px;
     left: 12px;
     right: 12px;
 
-    z-index: 2000;
-
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(140px, 0.9fr);
-
-    align-items: start;
-    gap: 9px;
-
     width: auto;
+    height: auto;
+
+    z-index: 2000 !important;
+
+    display: block;
+    pointer-events: none;
   }
 
-  /* WYSZUKIWANIE ADRESU */
+  .map-screen #map-top-controls {
+    position: relative !important;
+
+    display: grid !important;
+
+    grid-template-columns: minmax(0, 1fr) minmax(135px, 0.9fr);
+
+    gap: 8px;
+
+    width: 100%;
+    margin: 0;
+    padding: 0;
+
+    align-items: start;
+
+    pointer-events: auto;
+  }
+
+  /* WYSZUKIWARKA */
 
   .map-screen #map-search {
-    width: 100%;
-    height: 54px;
-    min-width: 0;
+    position: relative;
 
     display: flex;
     align-items: center;
 
+    width: 100%;
+    height: 54px;
+    min-width: 0;
+
     background: #f6f2ed;
 
-    border: none;
     border-radius: 12px;
-
     box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+
+    overflow: hidden;
   }
 
   .map-screen #map-address-input {
     width: 100%;
     min-width: 0;
-    height: 100%;
+    height: 54px;
 
-    padding: 0 12px;
+    padding: 0 10px;
+
+    box-sizing: border-box;
 
     font-size: 14px;
     color: #2b2b2b;
 
-    box-sizing: border-box;
+    border: none;
   }
 
   .map-screen #map-address-input::placeholder {
@@ -2382,14 +2402,16 @@ filter: brightness(0.85); /* delikatnie przygasza */
     min-width: 48px;
     height: 54px;
 
-    border-radius: 0 12px 12px 0;
+    border-radius: 0;
 
-    font-size: 23px;
+    font-size: 22px;
   }
 
   /* KATEGORIE */
 
   .map-screen .category-dropdown {
+    position: relative;
+
     width: 100%;
     min-width: 0;
   }
@@ -2398,29 +2420,37 @@ filter: brightness(0.85); /* delikatnie przygasza */
     width: 100%;
     height: 54px;
 
-    padding: 0 12px;
+    padding: 0 8px;
 
     background: #9d1629;
-    color: #f6f2ed;
+    color: #ffffff;
 
     border: none;
     border-radius: 12px;
 
     font-size: 13px;
-    font-weight: 400;
 
-    text-align: center;
+    white-space: normal;
 
     box-shadow: 0 3px 12px rgba(0,0,0,0.2);
   }
 
   .map-screen .category-dropdown-menu {
+    position: absolute;
+
+    top: calc(100% + 6px);
+    left: 0;
+
     width: 100%;
     max-height: 55vh;
 
     overflow-y: auto;
 
+    background: #ffffff;
     border-radius: 12px;
+
+    z-index: 3001;
+
     box-shadow: 0 5px 18px rgba(0,0,0,0.2);
   }
 
@@ -2439,9 +2469,22 @@ filter: brightness(0.85); /* delikatnie przygasza */
   /* PODPOWIEDZI ADRESÓW */
 
   .map-screen #map-autocomplete-list {
-    border-radius: 12px;
+    position: absolute;
+
+    top: calc(100% + 5px);
+    left: 0;
+
+    width: 100%;
     max-height: 220px;
+
     overflow-y: auto;
+
+    background: #ffffff;
+    border-radius: 12px;
+
+    z-index: 3002;
+
+    box-shadow: 0 5px 18px rgba(0,0,0,0.2);
   }
 
   .map-screen #map-autocomplete-list .autocomplete-item {
@@ -2449,7 +2492,7 @@ filter: brightness(0.85); /* delikatnie przygasza */
     font-size: 14px;
   }
 
-  /* PRZYCISKI ZOOM LEAFLET */
+  /* PRZYCISKI ZOOM */
 
   .map-screen .leaflet-control-zoom a {
     width: 38px !important;
@@ -2459,10 +2502,10 @@ filter: brightness(0.85); /* delikatnie przygasza */
     font-size: 23px !important;
   }
 
-  /* PINEZKI */
+  /* LEPSZA CZYTELNOŚĆ MAPY */
 
-  .map-screen .leaflet-marker-icon {
-    cursor: pointer;
+  .map-screen #map .leaflet-tile-pane {
+    filter: saturate(1.2) contrast(1.08) brightness(1.02);
   }
 
 }
@@ -2472,25 +2515,19 @@ filter: brightness(0.85); /* delikatnie przygasza */
 
 @media screen and (max-width: 380px) {
 
-  .map-screen .logo {
-    font-size: 29px;
-  }
-
   .map-screen #map-top-controls {
-    grid-template-columns: minmax(0, 1fr) minmax(125px, 0.9fr);
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 0.9fr);
     gap: 6px;
-    left: 8px;
-    right: 8px;
   }
 
   .map-screen .category-dropdown-button {
     font-size: 12px;
-    padding: 0 7px;
+    padding: 0 5px;
   }
 
   .map-screen #map-address-input {
-    font-size: 13px;
-    padding: 0 8px;
+    font-size: 12px;
+    padding: 0 7px;
   }
 
 }
