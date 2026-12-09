@@ -2233,3 +2233,264 @@ filter: brightness(0.85); /* delikatnie przygasza */
   }
 
 }
+
+
+/* =========================================
+   MAPA – WERSJA MOBILNA
+   ========================================= */
+
+@media screen and (max-width: 600px) {
+
+  html,
+  body.map-screen {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #2b2b2b;
+  }
+
+  /* NAGŁÓWEK */
+
+  .map-screen .navbar {
+    position: relative;
+    z-index: 3000;
+
+    width: 100%;
+    height: calc(72px + env(safe-area-inset-top));
+    min-height: calc(72px + env(safe-area-inset-top));
+
+    padding: env(safe-area-inset-top) 15px 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #2b2b2b;
+    box-sizing: border-box;
+  }
+
+  .map-screen .logo {
+    font-size: 32px;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  /* OBSZAR MAPY */
+
+  .map-screen .map-page {
+    position: relative;
+
+    width: 100%;
+    height: calc(100svh - 72px - env(safe-area-inset-top));
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+  }
+
+  .map-screen .map-container {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    overflow: hidden;
+  }
+
+  /* SAMA MAPA */
+
+  .map-screen #map {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    visibility: visible;
+  }
+
+  /* CZYTELNOŚĆ MAPY */
+
+  .map-screen #map .leaflet-tile-pane {
+    filter: saturate(1.2) contrast(1.1) brightness(1.02);
+  }
+
+  /* KONTROLKI WYSZUKIWANIA */
+
+  .map-screen #map-top-controls {
+    position: absolute;
+
+    top: 14px;
+    left: 12px;
+    right: 12px;
+
+    z-index: 2000;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(140px, 0.9fr);
+
+    align-items: start;
+    gap: 9px;
+
+    width: auto;
+  }
+
+  /* WYSZUKIWANIE ADRESU */
+
+  .map-screen #map-search {
+    width: 100%;
+    height: 54px;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    background: #f6f2ed;
+
+    border: none;
+    border-radius: 12px;
+
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+  }
+
+  .map-screen #map-address-input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+
+    padding: 0 12px;
+
+    font-size: 14px;
+    color: #2b2b2b;
+
+    box-sizing: border-box;
+  }
+
+  .map-screen #map-address-input::placeholder {
+    font-size: 13px;
+    color: #777;
+  }
+
+  .map-screen #map-search-button {
+    width: 48px;
+    min-width: 48px;
+    height: 54px;
+
+    border-radius: 0 12px 12px 0;
+
+    font-size: 23px;
+  }
+
+  /* KATEGORIE */
+
+  .map-screen .category-dropdown {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .map-screen .category-dropdown-button {
+    width: 100%;
+    height: 54px;
+
+    padding: 0 12px;
+
+    background: #9d1629;
+    color: #f6f2ed;
+
+    border: none;
+    border-radius: 12px;
+
+    font-size: 13px;
+    font-weight: 400;
+
+    text-align: center;
+
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+  }
+
+  .map-screen .category-dropdown-menu {
+    width: 100%;
+    max-height: 55vh;
+
+    overflow-y: auto;
+
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.2);
+  }
+
+  .map-screen .category-dropdown-menu label {
+    min-height: 44px;
+    padding: 10px 12px;
+
+    font-size: 14px;
+  }
+
+  .map-screen .category-dropdown-menu input {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* PODPOWIEDZI ADRESÓW */
+
+  .map-screen #map-autocomplete-list {
+    border-radius: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .map-screen #map-autocomplete-list .autocomplete-item {
+    padding: 13px;
+    font-size: 14px;
+  }
+
+  /* PRZYCISKI ZOOM LEAFLET */
+
+  .map-screen .leaflet-control-zoom a {
+    width: 38px !important;
+    height: 38px !important;
+
+    line-height: 38px !important;
+    font-size: 23px !important;
+  }
+
+  /* PINEZKI */
+
+  .map-screen .leaflet-marker-icon {
+    cursor: pointer;
+  }
+
+}
+
+
+/* MNIEJSZE TELEFONY */
+
+@media screen and (max-width: 380px) {
+
+  .map-screen .logo {
+    font-size: 29px;
+  }
+
+  .map-screen #map-top-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(125px, 0.9fr);
+    gap: 6px;
+    left: 8px;
+    right: 8px;
+  }
+
+  .map-screen .category-dropdown-button {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+
+  .map-screen #map-address-input {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+
+}
