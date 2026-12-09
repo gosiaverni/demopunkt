@@ -2047,9 +2047,9 @@ filter: brightness(0.85); /* delikatnie przygasza */
     overflow-x: hidden;
   }
 
-  body {
-    background: #9d1629;
-  }
+ body {
+  background: #2b2b2b;
+}
 
   /* NAGŁÓWEK */
 
