@@ -2047,8 +2047,10 @@ filter: brightness(0.85); /* delikatnie przygasza */
     overflow-x: hidden;
   }
 
- body {
-  background: #2b2b2b;
+html,
+body {
+  background: #9d1629;
+  min-height: 100%;
 }
 
   /* NAGŁÓWEK */
@@ -2181,6 +2183,27 @@ filter: brightness(0.85); /* delikatnie przygasza */
 
 }
 
+@media screen and (max-width: 600px) {
+
+  html {
+    background: #9d1629;
+  }
+
+  body {
+    background: #9d1629;
+    min-height: 100svh;
+  }
+
+  .container {
+    min-height: calc(100svh - 80px);
+    background: #9d1629;
+  }
+
+  .right-panel {
+    background: #9d1629;
+  }
+
+}
 
 /* MNIEJSZE TELEFONY */
 
